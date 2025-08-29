@@ -6,11 +6,13 @@ namespace App\Core;
 
 final class Security
 {
+    // escape html special chars
     public static function h(string $s): string
     {
-        return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); // XSS対策
+        return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
     }
 
+    // session start if not started
     public static function ensureSession(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -18,6 +20,7 @@ final class Security
         }
     }
 
+    // generate CSRF token 
     public static function csrfToken(): string
     {
         self::ensureSession();
@@ -27,6 +30,11 @@ final class Security
         return $t;
     }
 
+    // verify CSRF token
+    // 1. kiểm tra tồn tại
+    // 2. so sánh an toàn
+    // 3. kiểm tra hạn dùng
+    // 4. xóa sau khi sử dụng
     public static function verifyCsrf(?string $t): bool
     {
         self::ensureSession();
